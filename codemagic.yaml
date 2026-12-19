@@ -1,0 +1,23 @@
+workflows:
+  android-debug:
+    name: Kullan Vibe Android APK v2
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      java: 17
+
+    scripts:
+      - name: Install Gradle 8.9
+        script: |
+          curl --fail --location --retry 3 https://services.gradle.org/distributions/gradle-8.9-bin.zip --output /tmp/gradle-8.9-bin.zip
+          unzip -q /tmp/gradle-8.9-bin.zip -d /tmp
+
+      - name: Build debug APK
+        script: |
+          cd "$CM_BUILD_DIR"
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          /tmp/gradle-8.9/bin/gradle --no-daemon --stacktrace assembleDebug
+
+    artifacts:
+      - app/build/outputs/apk/debug/*.apk
